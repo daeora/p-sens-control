@@ -15,4 +15,11 @@ public interface IPredatorService
     Task<bool> SetModeAsync(ThermalMode mode, byte customSpeedPercent = 50, CancellationToken ct = default);
 
     Task<SystemReading> ReadAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Manually probe the CPU overclocking surface. Never called automatically
+    /// — only on explicit user action — because OC method inputs aren't well
+    /// characterised yet.
+    /// </summary>
+    Task<CpuOcInfo> DetectOcAsync(CancellationToken ct = default);
 }

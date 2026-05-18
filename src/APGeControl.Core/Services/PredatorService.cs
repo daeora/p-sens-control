@@ -14,11 +14,13 @@ public sealed class PredatorService : IPredatorService, IDisposable
     private readonly AcerWmiSession _session = new();
     private readonly GamingFunction _gaming;
     private readonly WmiDiagnostic _diagnostic;
+    private readonly CpuOverclocking _oc;
 
     public PredatorService()
     {
         _gaming = new GamingFunction(_session);
         _diagnostic = new WmiDiagnostic(_session);
+        _oc = new CpuOverclocking(_session);
     }
 
     public Task<bool> IsAvailableAsync(CancellationToken ct = default)
@@ -35,6 +37,9 @@ public sealed class PredatorService : IPredatorService, IDisposable
 
     public Task<SystemReading> ReadAsync(CancellationToken ct = default)
         => Task.Run(() => _gaming.ReadSystem(), ct);
+
+    public Task<CpuOcInfo> DetectOcAsync(CancellationToken ct = default)
+        => Task.Run(() => _oc.Detect(), ct);
 
     public void Dispose() => _session.Dispose();
 }

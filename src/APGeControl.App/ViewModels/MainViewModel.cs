@@ -31,6 +31,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private uint currentMaxFrequencyMHz;
     [ObservableProperty] private uint pendingMaxFrequencyMHz = 3800;  // slider value, default to a safe-ish 13700F cap
 
+    // CPU overclocking — populated only on explicit Detect click
+    [ObservableProperty] private CpuOcInfo ocInfo = CpuOcInfo.NotProbed;
+
     public ObservableCollection<FanReading> Fans { get; } = new();
 
     public bool CustomControlsVisible => CurrentMode == ThermalMode.Custom;
@@ -230,6 +233,23 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         PendingMaxFrequencyMHz = 0;
         await ApplyMaxFrequencyAsync();
+    }
+
+    [RelayCommand]
+    private async Task DetectOcAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        try
+        {
+            OcInfo = await _service.DetectOcAsync();
+            StatusText = OcInfo.Note;
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"OC detect error: {ex.Message}";
+        }
+        finally { IsBusy = false; }
     }
 
     [RelayCommand]

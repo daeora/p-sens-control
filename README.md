@@ -1,13 +1,18 @@
 # APGe-Control
 
-A small Windows app that gives back fan-mode control and CPU power
-management on **Acer Predator Orion 5000 (PO5-650)** desktops after Acer
+A small Windows app that gives back fan, power, and overclocking
+control on **Acer Predator Orion 5000 (PO5-650)** desktops after Acer
 discontinued PredatorSense for them.
 
 It talks directly to the `AcerGamingFunction` WMI provider — the same
-firmware interface PredatorSense's backend service used — and adds a few
-Windows power-plan presets aimed at the 13700F's well-known thermal /
-instability quirks.
+firmware interface PredatorSense's backend service used — and adds
+Windows power-plan presets on top. The goal is to cover both directions
+of tuning:
+
+- **Tune down** for stability and heat (caps for Raptor Lake's known
+  voltage-step issues, fan-mode boosts when something is loud)
+- **Tune up** for performance (named OC profile switching on chips
+  where Acer left the firmware unlocked — work in progress)
 
 > **Status:** fan-mode set is wired against verified WMI signatures and
 > the byte-perfect encoding extracted from PredatorSense.exe. Live sensor
@@ -47,6 +52,10 @@ the **Default** power preset to revert.
 - **Manual power tuning** — boost mode (Off/Standard/Aggressive) and
   max CPU frequency slider (1000–5500 MHz), if you want to dial in your
   own values.
+- **CPU OC probe** (read-only) — manual Detect button that asks the
+  firmware whether OC is unlocked on your BIOS, and which profile is
+  currently active. Profile *switching* is planned for a follow-up
+  release (see [Roadmap](#roadmap)).
 - **Tray icon** with current mode letter (A / M / C) and right-click
   quick-switch menu.
 - **No installer, no kernel driver, no Acer software required.** The
@@ -221,9 +230,38 @@ Things known to *exist* in the WMI surface but not wired up (yet):
   PO5-650 only has a motherboard LED zone per `Feature.ini`, so this
   would be limited.
 
+**CPU overclocking — active investigation, phased rollout:**
+
+The `Set/Get/CapabilityCpuOverclockingProfile` methods exist on every
+PO5/PO7/PO9 BIOS we've seen. Whether they actually accept writes depends
+on the SKU — Acer locks OC at the firmware level on some models (notably
+non-K Predator desktops) and leaves it open on others. We want to support
+both groups:
+
+- ✅ **Phase 1 (shipping in v0.2.0):** read-only "Detect" button in the
+  UI. Probes `GetCpuOverclockingCapability` and `GetCpuOverclockingProfile`,
+  surfaces the firmware's actual answer, and reports whether OC is
+  unlocked on your specific BIOS. Doesn't write anything. Manual trigger
+  only (no auto-probe — unknown method inputs warrant caution).
+- 🔬 **Phase 2 (in development):** named-profile switcher (Normal /
+  Faster / Turbo) gated behind a confirmation dialog. Sends an empty
+  `OcData` so the firmware applies its own validated tuning per slot —
+  safer than writing custom bytes. Will ship as soon as we have test
+  reports from a user on an OC-unlocked SKU showing the Set calls
+  return success.
+- 🔬 **Phase 3 (investigating):** custom `OcData` writes. Would need
+  someone to RE the 512-byte payload layout from PredatorSense's OC
+  dialog. Higher risk; if it lands, it'll be behind an extra-loud
+  "advanced" toggle.
+
+> **PO5-650 note:** Acer's per-SKU `Feature.ini` ships with
+> `Overclocking=0` for this model, so the Detect button will likely
+> report "OC methods present but reads failed" — that's the firmware
+> declining, not a bug. Other Predator owners with K-series CPUs or
+> different SKUs may see a different result; if you do, please open
+> an issue with your Detect output so we can prioritise Phase 2.
+
 Deliberately out of scope:
-- ❌ CPU overclocking (`SetCpuOverclockingProfile`) — opposite of this
-  project's goal of keeping the 13700F cool and stable.
 - ❌ BIOS configuration (`AcerBiosConfigurationTool`) — password-gated.
 - ❌ Laptop support — different fan-group encoding; see Linuwu-Sense.
 

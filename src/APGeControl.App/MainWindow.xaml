@@ -72,6 +72,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- Header -->
@@ -285,8 +286,45 @@
                 </StackPanel>
             </Border>
 
+            <!-- CPU OC — Phase 1: read-only probe, manual trigger only -->
+            <Border Grid.Row="4" Style="{StaticResource TileBorder}" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="CPU OVERCLOCKING (read-only probe)"
+                                   Style="{StaticResource SectionHeader}" Margin="0" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Content="Detect"
+                                Style="{StaticResource AccentButton}"
+                                Command="{Binding DetectOcCommand}"/>
+                    </Grid>
+                    <TextBlock Foreground="{StaticResource TextBrush}" FontSize="13"
+                               TextWrapping="Wrap" Text="{Binding OcInfo.Note}"/>
+                    <Grid Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Margin="0,0,18,0" Foreground="{StaticResource MutedBrush}" FontSize="11">
+                            <Run Text="profile: "/><Run Text="{Binding OcInfo.CurrentProfile, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                        </TextBlock>
+                        <TextBlock Grid.Column="1" Margin="0,0,18,0" Foreground="{StaticResource MutedBrush}" FontSize="11">
+                            <Run Text="capability bytes: "/><Run Text="{Binding OcInfo.CapabilityDataLength, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                        </TextBlock>
+                        <TextBlock Grid.Column="2" Foreground="{StaticResource MutedBrush}" FontSize="11">
+                            <Run Text="profile bytes: "/><Run Text="{Binding OcInfo.ProfileDataLength, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                        </TextBlock>
+                    </Grid>
+                    <TextBlock Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Text="Profile switching (Normal/Faster/Turbo) is planned for a future build. PO5-650 firmware typically rejects OC writes (Acer locks OC on non-K SKUs). Other Predator models with K-series CPUs may accept them — please open an issue with your Detect results if you have a different model."/>
+                </StackPanel>
+            </Border>
+
             <!-- Sensors -->
-            <Grid Grid.Row="4">
+            <Grid Grid.Row="5">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
@@ -355,7 +393,7 @@
                 </StackPanel>
             </Grid>
 
-            <TextBlock Grid.Row="5" Margin="2,8,0,0" FontSize="11" Foreground="{StaticResource MutedBrush}"
+            <TextBlock Grid.Row="6" Margin="2,8,0,0" FontSize="11" Foreground="{StaticResource MutedBrush}"
                        Text="Closing the window leaves the app running in the tray."/>
         </Grid>
     </ScrollViewer>
