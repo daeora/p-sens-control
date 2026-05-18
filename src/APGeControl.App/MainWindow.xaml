@@ -1,0 +1,362 @@
+<Window x:Class="APGeControl.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:APGeControl.App.ViewModels"
+        xmlns:conv="clr-namespace:APGeControl.App.Converters"
+        xmlns:models="clr-namespace:APGeControl.Core.Models;assembly=APGeControl.Core"
+        Title="APGe-Control"
+        Width="640" Height="780" MinWidth="560" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI"
+        d:DataContext="{d:DesignInstance vm:MainViewModel}"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d">
+
+    <Window.Resources>
+        <conv:TempFormatConverter x:Key="TempFmt"/>
+        <conv:RpmFormatConverter x:Key="RpmFmt"/>
+        <conv:AvailabilityToBrushConverter x:Key="StatusBrush"/>
+
+        <Style x:Key="TileBorder" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+        </Style>
+
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="2,0,0,6"/>
+        </Style>
+
+        <Style x:Key="AccentButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" TargetName="Bd" Value="#D6373D"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource AccentButton}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+        </Style>
+    </Window.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Border Grid.Row="0" Style="{StaticResource TileBorder}" Margin="0,0,0,12">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="12" Height="12" VerticalAlignment="Center"
+                             Fill="{Binding Availability, Converter={StaticResource StatusBrush}}"/>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding MachineLabel}" FontSize="14" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource MutedBrush}" FontSize="12"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Fan mode -->
+            <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                <TextBlock Text="FAN MODE" Style="{StaticResource SectionHeader}"/>
+                <UniformGrid Rows="1" Columns="3">
+                    <Button Margin="0,0,4,0" Content="Auto"
+                            Command="{Binding SetModeCommand}"
+                            CommandParameter="{x:Static models:ThermalMode.Auto}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource ModeButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentMode}" Value="{x:Static models:ThermalMode.Auto}">
+                                        <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Margin="4,0,4,0" Content="Max"
+                            Command="{Binding SetModeCommand}"
+                            CommandParameter="{x:Static models:ThermalMode.Max}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource ModeButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentMode}" Value="{x:Static models:ThermalMode.Max}">
+                                        <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Margin="4,0,0,0" Content="Custom"
+                            Command="{Binding SetModeCommand}"
+                            CommandParameter="{x:Static models:ThermalMode.Custom}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource ModeButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentMode}" Value="{x:Static models:ThermalMode.Custom}">
+                                        <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </UniformGrid>
+            </StackPanel>
+
+            <!-- Custom fan speed -->
+            <Border Grid.Row="2" Style="{StaticResource TileBorder}"
+                    Margin="0,0,0,12"
+                    Visibility="{Binding CustomControlsVisible, Converter={x:Static conv:BoolToVisConverter.Instance}}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="CUSTOM FAN SPEED" Style="{StaticResource SectionHeader}"
+                                   Margin="0" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Margin="0,0,12,0" VerticalAlignment="Center"
+                                   FontSize="14" FontWeight="SemiBold">
+                            <Run Text="{Binding CustomSpeedPercent}"/><Run Text="%"/>
+                        </TextBlock>
+                        <Button Grid.Column="2" Content="Apply" Style="{StaticResource AccentButton}"
+                                Command="{Binding ApplyCustomSpeedCommand}"/>
+                    </Grid>
+                    <Slider Grid.Row="1" Margin="0,8,0,0"
+                            Minimum="0" Maximum="100"
+                            Value="{Binding CustomSpeedPercent, Mode=TwoWay}"
+                            TickFrequency="10" TickPlacement="BottomRight"/>
+                </Grid>
+            </Border>
+
+            <!-- CPU Power -->
+            <Border Grid.Row="3" Style="{StaticResource TileBorder}" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="CPU POWER (Windows power plan)" Style="{StaticResource SectionHeader}" Margin="0"/>
+                        <TextBlock Grid.Column="1" Foreground="{StaticResource MutedBrush}" FontSize="11">
+                            <Run Text="boost:"/>
+                            <Run Text="{Binding CurrentBoostMode, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                            <Run Text="  ·  max:"/>
+                            <Run Text="{Binding MaxFrequencyDisplay, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                        </TextBlock>
+                    </Grid>
+
+                    <TextBlock Text="Quick presets" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,0,0,4"/>
+                    <UniformGrid Rows="1" Columns="3" Margin="0,0,0,12">
+                        <Button Margin="0,0,4,0" Content="Cool"
+                                Command="{Binding ApplyPowerPresetCommand}"
+                                CommandParameter="{x:Static models:PowerPreset.Cool}"
+                                Style="{StaticResource ModeButton}"
+                                ToolTip="Boost: Off  ·  Clock floors near ~1700 MHz  —  rock-stable, but noticeably slower"/>
+                        <Button Margin="4,0,4,0" Content="Safe Gaming"
+                                Command="{Binding ApplyPowerPresetCommand}"
+                                CommandParameter="{x:Static models:PowerPreset.SafeGaming}"
+                                Style="{StaticResource ModeButton}"
+                                ToolTip="Boost: Efficient-Enabled  ·  Max freq: 3800 MHz  —  stays below the V/F voltage step at 4.1 GHz"/>
+                        <Button Margin="4,0,0,0" Content="Default"
+                                Command="{Binding ApplyPowerPresetCommand}"
+                                CommandParameter="{x:Static models:PowerPreset.Default}"
+                                Style="{StaticResource ModeButton}"
+                                ToolTip="Boost: Aggressive  ·  No freq cap  —  stock Windows behavior"/>
+                    </UniformGrid>
+
+                    <TextBlock Text="Boost mode" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,0,0,4"/>
+                    <UniformGrid Rows="1" Columns="3" Margin="0,0,0,12">
+                        <Button Margin="0,0,4,0" Content="Off"
+                                Command="{Binding SetBoostModeCommand}"
+                                CommandParameter="{x:Static models:BoostMode.Disabled}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource ModeButton}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CurrentBoostMode}" Value="{x:Static models:BoostMode.Disabled}">
+                                            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Margin="4,0,4,0" Content="Standard"
+                                Command="{Binding SetBoostModeCommand}"
+                                CommandParameter="{x:Static models:BoostMode.Enabled}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource ModeButton}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CurrentBoostMode}" Value="{x:Static models:BoostMode.Enabled}">
+                                            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Margin="4,0,0,0" Content="Aggressive"
+                                Command="{Binding SetBoostModeCommand}"
+                                CommandParameter="{x:Static models:BoostMode.Aggressive}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource ModeButton}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CurrentBoostMode}" Value="{x:Static models:BoostMode.Aggressive}">
+                                            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </UniformGrid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Foreground="{StaticResource MutedBrush}" FontSize="11"
+                                   VerticalAlignment="Center" Text="Max CPU frequency"/>
+                        <TextBlock Grid.Column="1" Margin="0,0,12,0" VerticalAlignment="Center"
+                                   FontSize="14" FontWeight="SemiBold">
+                            <Run Text="{Binding PendingMaxFrequencyMHz}"/><Run Text=" MHz"/>
+                        </TextBlock>
+                        <Button Grid.Column="2" Margin="0,0,6,0" Content="Apply"
+                                Style="{StaticResource AccentButton}"
+                                Command="{Binding ApplyMaxFrequencyCommand}"/>
+                        <Button Grid.Column="3" Content="No cap"
+                                Style="{StaticResource GhostButton}"
+                                Command="{Binding ClearMaxFrequencyCommand}"/>
+                    </Grid>
+                    <Slider Margin="0,8,0,0"
+                            Minimum="1000" Maximum="5500"
+                            Value="{Binding PendingMaxFrequencyMHz, Mode=TwoWay}"
+                            TickFrequency="500" TickPlacement="BottomRight"
+                            IsSnapToTickEnabled="False"/>
+                    <TextBlock Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap"
+                               Margin="0,8,0,0"
+                               Text="13700F starting points on the PO5-650 stock cooler: 3500 MHz is conservative, 3800 MHz is balanced, 4000 MHz is the upper edge before throttling. 4200+ MHz can spike voltage and overheat — back off if you see thermal throttling."/>
+                </StackPanel>
+            </Border>
+
+            <!-- Sensors -->
+            <Grid Grid.Row="4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="SENSORS" Style="{StaticResource SectionHeader}"/>
+
+                <StackPanel Grid.Row="1">
+                    <UniformGrid Rows="1" Columns="3">
+                        <Border Style="{StaticResource TileBorder}">
+                            <StackPanel>
+                                <TextBlock Text="CPU" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                <TextBlock Text="{Binding CpuTempC, Converter={StaticResource TempFmt}}"
+                                           FontSize="22" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource TileBorder}">
+                            <StackPanel>
+                                <TextBlock Text="GPU" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                <TextBlock Text="{Binding GpuTempC, Converter={StaticResource TempFmt}}"
+                                           FontSize="22" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource TileBorder}">
+                            <StackPanel>
+                                <TextBlock Text="System" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                <TextBlock Text="{Binding SystemTempC, Converter={StaticResource TempFmt}}"
+                                           FontSize="22" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <Border Style="{StaticResource TileBorder}">
+                        <StackPanel>
+                            <TextBlock Text="Fans" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                            <ItemsControl ItemsSource="{Binding Fans}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Name}"/>
+                                            <TextBlock Grid.Column="1" FontWeight="SemiBold"
+                                                       Text="{Binding Rpm, Converter={StaticResource RpmFmt}}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Foreground="{StaticResource MutedBrush}" FontStyle="Italic"
+                                       Text="Live sensor read not wired yet — pending discovery dump.">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Fans.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Grid.Row="5" Margin="2,8,0,0" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                       Text="Closing the window leaves the app running in the tray."/>
+        </Grid>
+    </ScrollViewer>
+</Window>

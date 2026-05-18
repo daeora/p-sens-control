@@ -1,0 +1,31 @@
+# Build output
+bin/
+obj/
+publish/
+*.pdb
+
+# IDE / editor
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+# Test
+TestResults/
+
+# Discovery dumps — machine-specific runtime artifacts, never commit
+predator-wmi-dump*.txt
+predator-driver-state*.txt
+discovery-output/
+*-wmi-dump.txt
+
+# OS noise
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Misc
+*.log
+crash-*.txt
